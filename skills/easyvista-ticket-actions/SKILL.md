@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Requires Python 3.11+, easyvista-python-client, network access to an EasyVista Service Manager REST API, and a profile authorized for the actions sub-resource."
 metadata:
   package: easyvista-python-client
-  version: "0.6.2"
+  version: "0.6.3"
 ---
 
 > **Sync and async.** Examples use `EasyvistaClient`. For `AsyncEasyvistaClient`,
@@ -366,6 +366,15 @@ group id is the one that may not be readable: on the measured instance
 for an absent route, so if yours does too, take the group id from your
 administrator or from a record that already carries one. `done_by_id` is an
 employee id: find one with `search_employees` or `get_employee`.
+
+`clear_done_by=True` empties the action's person instead, so that a step moved to
+another group does not keep the person of the group it left:
+`reassign_action(step.action_id, group_id=..., clear_done_by=True)` does both in
+one write. It cannot be combined with `done_by_id`. Measured 2026-11-30 on one
+instance (two tickets, may not generalise): `null` and `""` are refused with HTTP
+590, and an integer is stored as sent without any check that it names an employee,
+so the clear sends `0`. The action then reads `DONE_BY_ID` 0, not empty, and the
+ticket's `OWNER_ID` followed to 0 within 150 s.
 
 ```python
 from easyvista_python_client import EasyvistaClient

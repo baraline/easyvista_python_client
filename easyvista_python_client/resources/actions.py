@@ -207,9 +207,18 @@ def build_update_action(
 #: The body keys a reassignment sends. ``group_id`` is the lower-case spelling
 #: the 2026-10-02 census found stored (one instance, 2/2 tickets), so the
 #: upper-case retry was never needed. ``done_by_id`` is the same lower-case
-#: convention as ``PostAction``, but a write to a person was **not measured**.
+#: convention as ``PostAction``; a person written with it was stored
+#: (measured 2026-11-04 and 2026-11-30, one instance).
 _REASSIGN_GROUP_KEY = "group_id"
 _REASSIGN_DONE_BY_KEY = "done_by_id"
+
+#: The person value that clears an action's person. Measured 2026-11-30 on one
+#: instance (Service Manager 2025.3, two tickets, so it may not generalise):
+#: ``null`` and ``""`` are refused with HTTP 590 ("Could not convert variant of
+#: type (Null) into type (OleStr)") on both PUT and PATCH, while an integer is
+#: stored as sent, with no check that it names an employee. ``0`` names none,
+#: so it is the clear; the action then reads ``DONE_BY_ID`` 0, not empty.
+_CLEARED_DONE_BY = 0
 
 
 def _positive_int(value: object, name: str) -> int:
@@ -223,6 +232,7 @@ def build_reassign_action(
     *,
     group_id: int | None = None,
     done_by_id: int | None = None,
+    clear_done_by: bool = False,
     context: dict[str, Any] | None = None,
 ) -> tuple[RequestSpec, Callable[[Any], Action]]:
     """Build ``PUT actions/{id}`` reassigning an action to a group and/or person.
@@ -235,17 +245,25 @@ def build_reassign_action(
     ``reassign_action``.
 
     The id must be a positive integer, as for :func:`build_update_action`;
-    ``group_id`` and ``done_by_id`` must be positive integers, and at least one
-    is required.
+    ``group_id`` and ``done_by_id`` must be positive integers.
+    ``clear_done_by=True`` empties the action's person instead of naming one,
+    so it cannot be combined with ``done_by_id``. At least one of the three is
+    required.
     """
     path_id = _require_action_id(action_id)
+    if not isinstance(clear_done_by, bool):
+        raise ValueError(f"clear_done_by must be a bool, got {clear_done_by!r}")
+    if clear_done_by and done_by_id is not None:
+        raise ValueError("reassign_action takes done_by_id or clear_done_by, not both")
     body: dict[str, int] = {}
     if group_id is not None:
         body[_REASSIGN_GROUP_KEY] = _positive_int(group_id, "group_id")
     if done_by_id is not None:
         body[_REASSIGN_DONE_BY_KEY] = _positive_int(done_by_id, "done_by_id")
+    if clear_done_by:
+        body[_REASSIGN_DONE_BY_KEY] = _CLEARED_DONE_BY
     if not body:
-        raise ValueError("reassign_action needs group_id, done_by_id, or both")
+        raise ValueError("reassign_action needs group_id, done_by_id or clear_done_by")
     spec = RequestSpec("PUT", f"actions/{path_id}", json=body)
 
     def parse(data: Any) -> Action:
