@@ -1051,6 +1051,7 @@ class AsyncEasyvistaClient:
         *,
         group_id: int | None = None,
         done_by_id: int | None = None,
+        clear_done_by: bool = False,
     ) -> Action:
         """Reassign an action to another group and/or person.
 
@@ -1069,6 +1070,16 @@ class AsyncEasyvistaClient:
         a record that already carries one (an existing action's ``GROUP_ID``).
         ``done_by_id`` is an employee id: find one with
         :meth:`search_employees` or :meth:`get_employee`.
+
+        ``clear_done_by=True`` empties the action's person instead, as when a
+        step moves to another group and the person who held it should not
+        follow. It cannot be combined with ``done_by_id``. Measured 2026-11-30
+        on one instance (Service Manager 2025.3, two tickets, so it may not
+        generalise): a person cannot be cleared with ``null`` or ``""``, which
+        are refused with HTTP 590 on both PUT and PATCH; an integer is stored
+        as sent, with no check that it names an employee. So the clear sends
+        ``0``, which names none, and the action then reads ``DONE_BY_ID`` 0,
+        not empty. Sent with a group, both landed in one write.
 
         **The vendor documents no reassignment route.** The UI's transfer is a
         wizard, and ``PUT actions/{id}`` accepts "all the fields from the
@@ -1112,6 +1123,7 @@ class AsyncEasyvistaClient:
             action_id,
             group_id=group_id,
             done_by_id=done_by_id,
+            clear_done_by=clear_done_by,
             context=self._validation_context,
         )
         return parse(await self._transport.send(spec))

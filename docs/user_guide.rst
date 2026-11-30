@@ -483,7 +483,10 @@ To escalate the open workflow step to another group without ending it, use
 2026-10-02, one instance, so it may not generalise: the step stays open and the
 status does not move; measured 2026-11-04 to 2026-11-10, several tickets, the
 ticket's owning group follows the step's new group after a few seconds to about
-two minutes).
+two minutes). Pass ``clear_done_by=True`` with the group to empty the step's
+person in the same write, so the person of the group it left does not follow
+(measured 2026-11-30, one instance: the clear is stored as ``DONE_BY_ID`` 0,
+because ``null`` and ``""`` are refused with HTTP 590).
 
 Creating a ticket starts its workflow -- the vendor's create page lists "The
 workflow associated with the ticket is started." among what a create does (tier

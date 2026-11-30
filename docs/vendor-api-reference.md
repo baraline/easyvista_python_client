@@ -279,7 +279,7 @@ transferred." — action.md). `PUT /actions/{id}` with the group and/or the pers
 allowed by the update page's "all the fields from the AM_ACTION table except those
 mentioned below" rule, and its exclusion list does not name `GROUP_ID` or `DONE_BY_ID`
 (rest-api-update-an-action.md, tier 1). This package does not refuse it, and wraps it
-as `reassign_action(action_id, *, group_id=None, done_by_id=None)`. Allowed by the
+as `reassign_action(action_id, *, group_id=None, done_by_id=None, clear_done_by=False)`. Allowed by the
 documentation is not the same as shown harmless, so its effect was measured —
 **tier 4, 2026-10-02, one instance (Service Manager 2025.3), two tickets, so it may
 not generalise**: with the body `{"group_id": <int>}`, on **both** tickets the group was

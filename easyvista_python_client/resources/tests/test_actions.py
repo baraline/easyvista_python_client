@@ -365,6 +365,22 @@ def test_build_reassign_action_sends_only_what_it_was_given():
     assert spec.json == {a._REASSIGN_DONE_BY_KEY: 12}
 
 
+def test_build_reassign_action_clears_the_person_with_zero():
+    """null and "" are refused 590 by the server; 0 names no employee."""
+    from easyvista_python_client.workflow import workflow_triggers
+
+    spec, _ = a.build_reassign_action(60350, group_id=57, clear_done_by=True)
+    assert spec.json == {a._REASSIGN_GROUP_KEY: 57, a._REASSIGN_DONE_BY_KEY: 0}
+    assert not workflow_triggers(spec.method, spec.path, spec.json)
+    spec, _ = a.build_reassign_action(60350, clear_done_by=True)
+    assert spec.json == {a._REASSIGN_DONE_BY_KEY: 0}
+
+
+def test_build_reassign_action_refuses_a_person_and_a_clear_together():
+    with pytest.raises(ValueError, match="not both"):
+        a.build_reassign_action(60350, done_by_id=12, clear_done_by=True)
+
+
 def test_build_reassign_action_needs_a_target():
     with pytest.raises(ValueError, match="group_id, done_by_id"):
         a.build_reassign_action(60350)

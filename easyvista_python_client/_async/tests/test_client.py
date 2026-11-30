@@ -2711,6 +2711,19 @@ async def test_reassign_action_sends_one_put_without_an_opt_in(config):
 
 
 @respx.mock
+async def test_reassign_action_can_clear_the_person_with_the_group(config):
+    route = respx.put(f"{ROOT}/actions/60350").mock(
+        return_value=httpx.Response(200, json={})
+    )
+    async with AsyncEasyvistaClient(config) as client:
+        await client.reassign_action(60350, group_id=57, clear_done_by=True)
+    assert json.loads(route.calls.last.request.content) == {
+        "group_id": 57,
+        "done_by_id": 0,
+    }
+
+
+@respx.mock
 async def test_reassign_action_refuses_before_any_request(config):
     route = respx.route().mock(return_value=httpx.Response(200, json={}))
     async with AsyncEasyvistaClient(config) as client:
