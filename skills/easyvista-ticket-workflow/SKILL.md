@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Requires Python 3.11+, easyvista-python-client, network access to an EasyVista Service Manager REST API, and a profile authorized for the requests resource."
 metadata:
   package: easyvista-python-client
-  version: "0.6.3"
+  version: "0.6.4"
 ---
 
 > **Sync and async.** Examples use `EasyvistaClient`. For `AsyncEasyvistaClient`,
@@ -82,8 +82,9 @@ deployment needs before you build a payload for it.
    usable immediately — see the first Gotcha for why.
 5. To set body text you can read back afterwards, follow the create with
    `update_ticket(rfc, RequestUpdate(description=...))`. `RequestUpdate` also
-   accepts `title`, `impact_id`, `owner_id` and `external_reference` (capped at
-   50 characters) after create — see the Gotchas for what it deliberately
+   accepts `title`, `urgency_id`, `impact_id`, `owner_id` and
+   `external_reference` (capped at 50 characters) after create — see the
+   Gotchas for what it deliberately
    omits. The vendor documents no status write, and this package has none: a
    ticket's status follows its workflow. To
    complete a workflow step, end its open action with `end_action(rfc,
@@ -359,10 +360,12 @@ with EasyvistaClient.from_env() as client:
   string and an int probe returned 590. Do not attempt to set them.
 - `RequestUpdate` deliberately does **not** expose `severity_id` (`SEVERITY_ID`
   is rejected with HTTP 590) or a priority field (EasyVista derives priority
-  from urgency x impact rather than exposing a writable column). `urgency_id`
-  is also absent: it raised HTTP 590 while still changing the stored value on
-  the verified instance, so it is not offered until that is resolved (open
-  item `O-590-PARTIAL`).
+  from urgency x impact rather than exposing a writable column).
+- `RequestUpdate(urgency_id=...)` needs an id from the ticket type's own
+  urgencies. An id the table does not hold is refused with HTTP 590. An id of
+  another type's urgencies can be stored anyway: an incident given a request's
+  id answered 590 *and* stored it. Re-read the ticket after a 590 before
+  retrying.
 
 ### Requalify
 

@@ -371,32 +371,31 @@ class RequestUpdate(EasyvistaWriteModel):
       and the vendor close page).
     * ``severity_id`` -- rejected with HTTP 590 (code 2013). Tier 4: measured on
       one instance, 2026-08-17.
-    * ``urgency_id`` -- ``URGENCY_ID`` raised HTTP 590 *and the value still
-      changed*, so the API's behaviour there is not one this model can express
-      honestly. Tier 4, measured 2026-08-17, and with counter-evidence: the
-      instance's own OpenAPI declares ``Urgency_ID`` on
-      ``PUT /requests/{rfc_number}`` as a **string**, while the probe that
-      measured the 590 sent an **int**. The exclusion may therefore be a type
-      mismatch of our own making rather than an API limit -- unresolved,
-      tracked as O-URG in ``docs/vendor-api-reference.md``. Note the
-      counter-evidence is tier 3 (a spec *schema*, which on this API is
-      example-derived and not normative), so it is a reason to test, not a
-      reason to assume.
-
-      Either way this is an **update**-path finding only: on the CREATE path
-      ``urgency_id`` is vendor-documented and lands cleanly (see
-      :class:`PostRequest`).
     * a priority field — EasyVista derives priority from urgency x impact rather
       than exposing a writable column.
 
-    To send ``status_id``, ``severity_id`` or ``urgency_id`` anyway on a
-    deployment where they work, use ``extra_payload`` -- and re-read the
-    ticket afterwards, because a 200 from this endpoint is not a receipt. A
-    ``status_id`` sent that way is refused before sending unless the call
-    passes ``allow_workflow_effect=WorkflowEffect.UNKNOWN`` to
-    ``update_ticket``, because a status column holds workflow state (see
-    :mod:`easyvista_python_client.workflow`); ``severity_id`` and ``urgency_id``
-    are not refused.
+    ``urgency_id`` is stored when it names an urgency of the ticket's own type
+    (tier 4, measured 2026-12-02 on one instance, a request and an incident:
+    alone or beside ``title``, sent as an int or a string). The id must exist:
+
+    * an id the urgency table does not hold is refused with HTTP 590, "Urgency
+      ID doesn't exist", and nothing is stored;
+    * an id that exists but belongs to another ticket type's urgencies is not
+      reliably refused. An incident given a request's id answered that same 590
+      **and stored the id**; a request given an incident's id answered 200 and
+      stored it. That partial write most likely explains the 590 measured
+      2026-08-17, which kept this field out of the model until then.
+
+    So take the id from the ticket's own type, and re-read the ticket after a
+    590 before retrying.
+
+    To send ``status_id`` or ``severity_id`` anyway on a deployment where they
+    work, use ``extra_payload`` -- and re-read the ticket afterwards, because a
+    200 from this endpoint is not a receipt. A ``status_id`` sent that way is
+    refused before sending unless the call passes
+    ``allow_workflow_effect=WorkflowEffect.UNKNOWN`` to ``update_ticket``,
+    because a status column holds workflow state (see
+    :mod:`easyvista_python_client.workflow`); ``severity_id`` is not refused.
     ``extra_payload`` does **not** help with priority: there is no writable
     column for it to reach.
 
@@ -409,6 +408,7 @@ class RequestUpdate(EasyvistaWriteModel):
 
     title: str | None = None
     description: str | None = None
+    urgency_id: int | None = None
     impact_id: int | None = None
     owner_id: int | None = None
     external_reference: str | None = Field(default=None, max_length=50)

@@ -282,18 +282,21 @@ def test_request_update_carries_the_writable_columns():
 
     This asserts nothing about the wire. A 200 on a PUT is not a receipt on this
     API: a field it cannot honour is silently dropped while the request succeeds.
-    The read-back that does establish these three land lives in
-    ``integration_tests/test_live_ticket_identity.py``
-    ``::test_request_update_writes_impact_owner_and_external_reference``.
+    The read-back that does establish impact, owner and external reference land
+    lives in ``integration_tests/test_live_ticket_identity.py``
+    ``::test_request_update_writes_impact_owner_and_external_reference``; the
+    urgency read-back was measured by hand (see ``RequestUpdate``).
     """
     body = RequestUpdate(
         title="t",
+        urgency_id=4,
         impact_id=1,
         owner_id=42,
         external_reference="PEER-abc123",
     ).to_api()
     assert body == {
         "title": "t",
+        "urgency_id": 4,
         "impact_id": 1,
         "owner_id": 42,
         "external_reference": "PEER-abc123",
