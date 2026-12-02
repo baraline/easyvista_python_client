@@ -15,6 +15,23 @@ is the error. Tags carry no `v` prefix.
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-02
+
+Writing a ticket's urgency.
+
+### Added
+
+- **`RequestUpdate.urgency_id`** writes the ticket's urgency (`URGENCY_ID`).
+  Measured 2026-12-02 on one instance (a request and an incident, may not
+  generalise): an id of the ticket type's own urgencies is stored, sent alone
+  or beside `title`, as an int or a string. An id the urgency table does not
+  hold is refused with HTTP 590 and not stored. An id of another type's
+  urgencies is not reliably refused: an incident given a request's id
+  answered 590 and stored it, and a request given an incident's id answered
+  200 and stored it. That partial write most likely explains the 590
+  measured 2026-08-17, which kept the field out of the model (open items O-URG
+  and O-590-PARTIAL, now closed).
+
 ## [0.6.3] - 2026-11-30
 
 Clearing the person on an action.
@@ -1792,7 +1809,8 @@ Initial public release.
   status/error code, with non-retryable validation errors (HTTP 590, code 2013).
 - `py.typed` marker — the package ships inline type information.
 
-[Unreleased]: https://github.com/baraline/easyvista_python_client/compare/0.6.3...HEAD
+[Unreleased]: https://github.com/baraline/easyvista_python_client/compare/0.6.4...HEAD
+[0.6.4]: https://github.com/baraline/easyvista_python_client/compare/0.6.3...0.6.4
 [0.6.3]: https://github.com/baraline/easyvista_python_client/compare/0.6.2...0.6.3
 [0.6.2]: https://github.com/baraline/easyvista_python_client/compare/0.6.0...0.6.2
 [0.6.0]: https://github.com/baraline/easyvista_python_client/compare/0.5.0...0.6.0

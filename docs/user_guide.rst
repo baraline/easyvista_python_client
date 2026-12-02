@@ -415,7 +415,7 @@ case the transport refuses the request before sending it (see
    from easyvista_python_client import RequestUpdate
 
    # An official column this model does not declare, sent anyway.
-   RequestUpdate(title="New title", extra_payload={"URGENCY_ID": 4})
+   RequestUpdate(title="New title", extra_payload={"SEVERITY_ID": 2})
 
 Three properties are worth knowing before you reach for it:
 

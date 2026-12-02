@@ -480,11 +480,15 @@ reading; see open item O-MEMOFORMAT for what is not yet known.
 
   Look for the vendor documentation first.
 
-* **O-URG** — `PUT /requests/{rfc_number}` declares `Urgency_ID` as a
-  **string** (tier 3). This package sent an **int** when it measured the 590
-  that caused `RequestUpdate.urgency_id` to be removed. The exclusion may be a
-  type mismatch we authored rather than an API limitation. Unresolved: settling
-  it needs a live write. Same question for `severity_id`.
+* **O-URG** — **CLOSED at tier 4 (2026-12-02).** The type was not the cause:
+  `URGENCY_ID` sent as an int or a string is stored, alone or beside `title`,
+  when the id is one of the ticket type's own urgencies. The 590 measured
+  2026-08-17 most likely came from an id of another ticket type's urgencies,
+  which is not reliably refused: an incident given a
+  request's id answers 590 "Urgency ID doesn't exist" and stores the id anyway,
+  while a request given an incident's id answers 200 and stores it. An id the
+  urgency table does not hold is refused with that 590 and not stored.
+  `RequestUpdate.urgency_id` is declared again. `severity_id` was not re-measured.
 * **O-URGPATH** — the vendor documents `GET /urgencies`; the instance spec
   declares `GET /urgency`. Both return 200 live. Which is canonical is unknown.
 * **O-CLOSE-DEFAULT** — **CLOSED at tier 1 (2026-10-02).** The vendor close page documents an omitted status_GUID as defaulting to the Closed meta-status. Not measured here.
